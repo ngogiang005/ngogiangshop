@@ -1,1 +1,96 @@
 
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NGÔ GIANG SHOP</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101014;color:white;font-family:Arial}
+header{text-align:center;padding:28px 12px;background:#1c1c25;border-bottom:2px solid #e53939}
+h1{color:#ff4545;margin:5px}
+header p{color:#aaa}
+main{max-width:650px;margin:22px auto;padding:15px}
+.card{background:#20202a;padding:18px;border-radius:14px;margin-bottom:15px}
+h2{color:#ff5555}
+input{width:100%;padding:13px;margin:7px 0;background:#111;color:white;border:1px solid #555;border-radius:8px}
+button{background:#e53939;color:white;border:0;padding:12px 16px;border-radius:8px;font-weight:bold;margin:5px 0}
+.product{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #444;padding:12px 0}
+.price{color:#ff6262;font-weight:bold}
+small{color:#aaa}
+footer{text-align:center;color:#888;padding:25px}
+</style>
+</head>
+<body>
+<header>
+<h1>🔥 NGÔ GIANG SHOP 🔥</h1>
+<p>SHOP BÁN KEY ONLINE</p>
+</header>
+<main>
+<section class="card">
+<h2>🛒 CỬA HÀNG</h2>
+<div id="products"></div>
+</section>
+
+<section class="card">
+<h2>💳 THANH TOÁN</h2>
+<p>Ngân hàng: VPBank</p>
+<p>Chủ tài khoản: NGO MINH TRUONG GIANG</p>
+<p>Số tài khoản: 0925950695</p>
+<p>Quét QR để chuyển khoản theo thông tin đơn hàng.</p>
+<p><small>Liên hệ shop để xác nhận thanh toán và nhận KEY. Chưa có kết nối xác nhận ngân hàng tự động.</small></p>
+</section>
+
+<section class="card">
+<h2>🔐 QUẢN LÝ SẢN PHẨM (DEMO)</h2>
+<input id="name" placeholder="Tên KEY">
+<input id="key" placeholder="Mã KEY">
+<input id="price" type="number" placeholder="Giá bán VNĐ">
+<button onclick="addKey()">+ THÊM KEY</button>
+<div id="admin"></div>
+<p><small>Bản demo lưu dữ liệu trên trình duyệt hiện tại, chưa có đăng nhập Admin bảo mật.</small></p>
+</section>
+</main>
+<footer>© 2026 NGÔ GIANG SHOP</footer>
+<script>
+let items=JSON.parse(localStorage.getItem('shopkeys')||'[]');
+function save(){
+localStorage.setItem('shopkeys',JSON.stringify(items));
+render();
+}
+function addKey(){
+let name=document.getElementById('name').value.trim();
+let key=document.getElementById('key').value.trim();
+let price=Number(document.getElementById('price').value);
+if(!name||!key||price<=0){alert('Nhập đầy đủ thông tin');return;}
+items.push({name,key,price});
+save();
+document.getElementById('name').value='';
+document.getElementById('key').value='';
+document.getElementById('price').value='';
+}
+function render(){
+document.getElementById('products').innerHTML=
+items.map((x,i)=>`<div class="product">
+<div><b>${escapeHTML(x.name)}</b><br>
+<span class="price">${x.price.toLocaleString('vi-VN')}đ</span></div>
+<button onclick="buy(${i})">MUA</button></div>`).join('')||'Chưa có sản phẩm';
+document.getElementById('admin').innerHTML=
+items.map((x,i)=>`<p>${escapeHTML(x.name)} - ${x.price.toLocaleString('vi-VN')}đ
+<button onclick="removeKey(${i})">Xóa</button></p>`).join('');
+}
+function escapeHTML(s){
+return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function buy(i){
+alert('Sản phẩm: '+items[i].name+'\nGiá: '+items[i].price.toLocaleString('vi-VN')+'đ\nVui lòng liên hệ shop để xác nhận thanh toán.');
+}
+function removeKey(i){
+if(confirm('Xóa sản phẩm này?')){items.splice(i,1);save();}
+}
+render();
+</script>
+</body>
+</html>
